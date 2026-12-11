@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Happy Birthday Dear Sister</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #070208;
+    color: #fff;
+    overflow-x: hidden;
+  }
+
+  /* STAGE 1: MATRIX + 5-TO-1 COUNTER */
+  #stage-matrix {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #050107;
+  }
+  #matrixCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+  #counterDisplay {
+    position: relative;
+    z-index: 5;
+    font-family: monospace;
+    font-weight: 900;
+    font-size: clamp(3.5rem, 12vw, 8rem);
+    letter-spacing: 6px;
+    text-align: center;
+    color: #ff4d94;
+    text-shadow: 0 0 18px #ff1a75, 0 0 40px #ff66a3, 0 0 70px #ff0066;
+    padding: 0 16px;
+    transition: transform 0.25s ease;
+  }
+  #manualNextBtn {
+    position: relative;
+    z-index: 6;
+    margin-top: 30px;
+    background: linear-gradient(135deg, #ff2a7a, #ff6b9d);
+    color: #fff;
+    border: none;
+    padding: 12px 26px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 22px rgba(255, 42, 122, 0.65);
+  }
+
+  /* STAGE 2: 3 VIDEOS (PINK/RED NEON SHOWCASE) */
+  #stage-videos {
+    display: none;
+    min-height: 100vh;
+    padding: 50px 18px;
+    background: radial-gradient(circle at top, #2a061b 0%, #09020a 75%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .neon-badge {
+    display: inline-block;
+    padding: 6px 18px;
+    border-radius: 999px;
+    border: 1px solid #ff4d94;
+    background: rgba(255, 42, 122, 0.15);
+    color: #ff85b3;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    box-shadow: 0 0 15px rgba(255, 42, 122, 0.4);
+  }
+  .section-title-neon {
+    font-size: clamp(1.8rem, 4.5vw, 3rem);
+    color: #fff;
+    text-shadow: 0 0 18px #ff2a7a;
+    margin-bottom: 10px;
+  }
+  .section-sub-neon {
+    color: #f7b8d0;
+    max-width: 620px;
+    margin-bottom: 32px;
+    font-size: 1.05rem;
+  }
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 22px;
+    width: 100%;
+    max-width: 1040px;
+    margin-bottom: 36px;
+  }
+  .video-card {
+    background: rgba(25, 6, 18, 0.85);
+    border: 2px solid #ff2a7a;
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: 0 0 28px rgba(255, 42, 122, 0.45), inset 0 0 15px rgba(255, 42, 122, 0.2);
+  }
+  .video-card video {
+    width: 100%;
+    max-height: 410px;
+    border-radius: 14px;
+    background: #000;
+    object-fit: cover;
+  }
+  .video-caption {
+    margin-top: 10px;
+    color: #ff9ec4;
+    font-weight: 600;
+    font-size: 0.98rem;
+  }
+  .btn-pink {
+    background: linear-gradient(135deg, #ff2a7a, #ff6b9d);
+    color: #fff;
+    border: none;
+    padding: 14px 32px;
+    font-size: 1.06rem;
+    font-weight: 700;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 0 25px rgba(255, 42, 122, 0.65);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-pink:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 0 35px rgba(255, 42, 122, 0.9);
+  }
+
+  /* STAGE 2B: PASSWORD LOCK BOX (2008) */
+  #stage-lock {
+    display: none;
+    min-height: 90vh;
+    padding: 50px 18px;
+    background: radial-gradient(circle at center, #240517 0%, #070208 80%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .lock-card {
+    width: 100%;
+    max-width: 400px;
+    background: rgba(24, 5, 17, 0.95);
+    border: 2px solid #ff2a7a;
+    border-radius: 24px;
+    padding: 34px 24px;
+    box-shadow: 0 0 35px rgba(255, 42, 122, 0.45);
+  }
+  .lock-icon { font-size: 3.2rem; margin-bottom: 10px; }
+  .pass-input {
+    width: 100%;
+    padding: 13px 16px;
+    margin: 18px 0 14px;
+    border-radius: 14px;
+    border: 2px solid #ff4d94;
+    background: #12030b;
+    color: #fff;
+    font-size: 1.3rem;
+    text-align: center;
+    letter-spacing: 6px;
+    outline: none;
+  }
+  .pass-error {
+    color: #ff80ab;
+    min-height: 22px;
+    font-size: 0.92rem;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  /* STAGE 3: LIGHTS ON + ENVELOPE + CAKE + 9 PHOTOS + COLLAGE + LETTER */
+  #stage-surprise {
+    display: none;
+    background: #110b14;
+    color: #fff;
+    transition: background 1.2s ease, color 1.2s ease;
+  }
+  #stage-surprise.lights-on {
+    background: linear-gradient(180deg, #fff0f5 0%, #fff9fb 40%, #ffe6ef 100%);
+    color: #2c1623;
+  }
+  .bulb-wrap { padding: 70px 20px; text-align: center; }
+  .bulb {
+    font-size: 4.5rem;
+    filter: grayscale(1) brightness(0.4);
+    transition: all 0.8s ease;
+    margin-bottom: 18px;
+  }
+  .lights-on .bulb {
+    filter: none;
+    text-shadow: 0 0 35px #ffd700;
+  }
+  .step-box {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 40px 20px 60px;
+    text-align: center;
+  }
+  .envelope-card {
+    display: none;
+    max-width: 460px;
+    margin: 20px auto;
+    background: #fff;
+    color: #2c1623;
+    border-radius: 22px;
+    padding: 32px 24px;
+    box-shadow: 0 18px 45px rgba(255, 42, 122, 0.18);
+    border: 2px solid #ffc2d9;
+  }
+  .teddy-art { font-size: 4rem; margin-bottom: 10px; }
+  .cake-section { display: none; margin-top: 30px; }
+  .cake-stage {
+    width: 260px;
+    height: 220px;
+    margin: 24px auto;
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 12px 35px rgba(255, 42, 122, 0.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px dashed #ff7aa8;
+  }
+  .cake-emoji { font-size: 5.5rem; }
+  .wish-banner {
+    display: none;
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ffe0ec, #fff5f9);
+    border: 1px solid #ff9ec4;
+    font-weight: 600;
+    color: #9e194d;
+  }
+  .memories-section { display: none; }
+  .photo-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
+    margin-top: 30px;
+  }
+  .polaroid {
+    background: #fff;
+    padding: 12px 12px 20px;
+    border-radius: 16px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.09);
+    border: 1px solid #ffd6e6;
+  }
+  .polaroid img {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #ffeaf2;
+  }
+  .polaroid p {
+    margin-top: 12px;
+    font-weight: 600;
+    color: #4a2036;
+    font-size: 0.96rem;
+  }
+
+  /* HEART COLLAGE */
+  .heart-collage-wrap { margin: 70px auto 40px; text-align: center; }
+  .heart-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    max-width: 540px;
+    margin: 28px auto;
+    padding: 14px;
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 26px;
+    box-shadow: 0 0 40px rgba(255, 42, 122, 0.25);
+  }
+  .heart-cell { aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; }
+  .heart-cell.empty { visibility: hidden; }
+  .heart-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* SISTER LETTER */
+  .letter-box {
+    max-width: 720px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 36px 28px;
+    border-radius: 24px;
+    text-align: left;
+    line-height: 1.85;
+    font-size: 1.06rem;
+    color: #361a29;
+    box-shadow: 0 18px 45px rgba(255, 42, 122, 0.15);
+    border: 2px solid #ffc2d9;
+  }
+  .letter-box h3 { color: #d81b60; margin-bottom: 14px; font-size: 1.5rem; }
+
+  /* FINALE PARTICLE HEART */
+  #finale-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 440px;
+    background: #070208;
+    margin-top: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #heartCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .finale-overlay-text {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: #fff;
+    padding: 16px;
+    text-shadow: 0 0 20px #ff2a7a;
+  }
+</style>
+</head>
+<body>
+
+  <!-- STAGE 1: MATRIX + 5-TO-1 COUNTER -->
+  <section id="stage-matrix">
+    <canvas id="matrixCanvas"></canvas>
+    <div id="counterDisplay">5</div>
+    <button type="button" id="manualNextBtn" onclick="goVideos()">Videos Par Chalo &rarr;</button>
+  </section>
+
+  <!-- STAGE 2: 3 VIDEOS -->
+  <section id="stage-videos">
+    <span class="neon-badge">SPECIAL MEMORIES</span>
+    <h1 class="section-title-neon">Happy Birthday Meri Pyari Behen!</h1>
+    <p class="section-sub-neon">Duniya ki sabse best sister ke saath kuch khaas pal — yeh 3 videos dekho, phir secret box khulega!</p>
+
+    <div class="video-grid">
+      <div class="video-card">
+        <video id="vid1" src="media/vid1.mp4" controls playsinline></video>
+        <div class="video-caption">Brother &amp; Sister Bond #1</div>
+      </div>
+      <div class="video-card">
+        <video id="vid2" src="media/vid2.mp4" controls playsinline></video>
+        <div class="video-caption">Sweet Moments #2</div>
+      </div>
+      <div class="video-card">
+        <video id="vid3" src="media/vid3.mp4" controls playsinline></video>
+        <div class="video-caption">Special Memories #3</div>
+      </div>
+    </div>
+
+    <button type="button" class="btn-pink" onclick="goLock()">Secret Box Ki Taraf Chalo &rarr;</button>
+  </section>
+
+  <!-- STAGE 2B: PASSWORD LOCK BOX (2008) -->
+  <section id="stage-lock">
+    <div class="lock-card">
+      <div class="lock-icon">🔐</div>
+      <h2 style="color:#ff85b3; margin-bottom:6px;">Secret Birthday Box</h2>
+      <p style="color:#f7c6da; font-size:0.95rem;">Aage ka surprise kholne ke liye passcode daalo</p>
+      <input type="password" id="passInput" class="pass-input" maxlength="8" placeholder="••••" onkeydown="if(event.key==='Enter') checkPass()" />
+      <div class="pass-error" id="passError"></div>
+      <button type="button" class="btn-pink" style="width:100%;" onclick="checkPass()">Unlock Surprise 🔓</button>
+    </div>
+  </section>
+
+  <!-- STAGE 3: LIGHTS ON + ENVELOPE + CAKE + 9 PHOTOS + HEART COLLAGE + LETTER -->
+  <section id="stage-surprise">
+    <div class="bulb-wrap">
+      <div class="bulb" id="bulbIcon">💡</div>
+      <h2 id="roomPrompt" style="margin-bottom: 16px;">Abhi thoda andhera hai... chalo light jalate hain!</h2>
+      <button type="button" class="btn-pink" id="lightsBtn" onclick="lightsOn()">Turn On The Lights ✨</button>
+    </div>
+
+    <div class="step-box">
+      <div class="envelope-card" id="envelopeBox">
+        <div class="teddy-art">🧸🎸🎂</div>
+        <h2 style="color:#d81b60; margin-bottom: 8px;">A Special Birthday Envelope For You</h2>
+        <p style="margin-bottom: 20px; color:#5a3346;">Tumhare bhai ki taraf se ek chhota sa birthday surprise...</p>
+        <button type="button" class="btn-pink" onclick="openEnvelope()">Open Your Surprise 💌</button>
+      </div>
+
+      <div class="cake-section" id="cakeSection">
+        <h2 style="color:#c2185b;">Make A Birthday Wish &amp; Cut The Cake!</h2>
+        <p style="color:#5a3346; margin-top:6px;">Cake par tap karo kaatne ke liye</p>
+
+        <div class="cake-stage" id="cakeBox" onclick="cutCake()">
+          <div class="cake-emoji" id="cakeEmoji">🎂</div>
+          <small id="cakeHint" style="color:#d81b60; font-weight:600; margin-top:8px;">Tap to Cut Cake 🔪</small>
+        </div>
+
+        <div class="wish-banner" id="wishBanner">
+          ✨ Close your eyes &amp; make a wish! Bhagwan kare meri behen ke saare sapne poore hon aur hamesha muskurati rahe. ✨
+        </div>
+      </div>
+
+      <div class="memories-section" id="memoriesSection">
+        <h2 style="color:#c2185b; margin-top: 50px; font-size: 2rem;">Hamari Sweet Yaadein (9 Special Moments)</h2>
+        <p style="color:#5a3346; margin-top: 6px;">Har photo ke peeche ek pyari si kahani hai</p>
+
+        <div class="photo-cards-grid" id="photoCardsGrid"></div>
+
+        <div class="heart-collage-wrap">
+          <h2 style="color:#c2185b; font-size: 2rem;">Best Sister In The World</h2>
+          <p style="color:#5a3346; margin-top: 6px;">Hamari 9 photos se bana ek chhota sa dil</p>
+          <div class="heart-grid" id="heartGrid"></div>
+        </div>
+
+        <div class="letter-box">
+          <h3>Meri Pyari Behen Ke Naam Ek Chhota Sa Letter 💌</h3>
+          <p id="sisterLetterText">
+            Happy Birthday meri pyari behen! Chahe hum kitna bhi lad lein ya ek dusre ko chidha lein, sach toh yeh hai ki tum meri zindagi ki sabse badi taqat aur sabse achhi dost ho.<br><br>
+            Bachpan ki masti se lekar aaj tak ke har pal mein tumhara saath hona mere liye kisi blessing se kam nahi hai. Main hamesha dua karta hoon ki tumhari muskurahat kabhi kam na ho, tum har manzil hasil karo, aur life mein hamesha khush raho.<br><br>
+            Tumhara bhai hamesha tumhare saath khada hai — aaj bhi aur hamesha bhi. Once again, a very Happy Birthday Sister! 🎂🎉
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="finale-canvas-wrap">
+      <canvas id="heartCanvas"></canvas>
+      <div class="finale-overlay-text">
+        <h2 style="font-size: clamp(1.8rem, 5vw, 3rem);">Happy Birthday Dear Sister!</h2>
+        <p style="color:#ff9ec4; margin-top:8px; font-size:1.1rem;">Forever Your Brother ✨</p>
+      </div>
+    </div>
+  </section>
+
+<script>
+  var moved = false;
+
+  function goVideos() {
+    if (moved) return;
+    moved = true;
+    document.getElementById("stage-matrix").style.display = "none";
+    document.getElementById("stage-videos").style.display = "flex";
+    var v1 = document.getElementById("vid1");
+    if (v1) {
+      v1.play().catch(function () {});
+    }
+  }
+
+  function goLock() {
+    ["vid1", "vid2", "vid3"].forEach(function (id) {
+      var v = document.getElementById(id);
+      if (v) v.pause();
+    });
+    var lockSec = document.getElementById("stage-lock");
+    lockSec.style.display = "flex";
+    lockSec.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function checkPass() {
+    var val = document.getElementById("passInput").value.trim();
+    var err = document.getElementById("passError");
+    if (val === "2008") {
+      err.textContent = "";
+      document.getElementById("stage-lock").style.display = "none";
+      var surp = document.getElementById("stage-surprise");
+      surp.style.display = "block";
+      surp.scrollIntoView({ behavior: "smooth" });
+      startFinaleHeart();
+    } else {
+      err.textContent = "Galat passcode! Dobara try karo.";
+    }
+  }
+
+  function lightsOn() {
+    document.getElementById("stage-surprise").classList.add("lights-on");
+    document.getElementById("roomPrompt").textContent = "Bahut badhiya! Ab apna envelope kholo...";
+    document.getElementById("lightsBtn").style.display = "none";
+    document.getElementById("envelopeBox").style.display = "block";
+  }
+
+  function openEnvelope() {
+    var c = document.getElementById("cakeSection");
+    c.style.display = "block";
+    c.scrollIntoView({ behavior: "smooth" });
+  }
+
+  function cutCake() {
+    document.getElementById("cakeEmoji").textContent = "🍰🎉";
+    document.getElementById("cakeHint").textContent = "Yay! Cake Cut Ho Gaya!";
+    document.getElementById("wishBanner").style.display = "block";
+    document.getElementById("memoriesSection").style.display = "block";
+  }
+
+  // COUNTER: 5 -> 4 -> 3 -> 2 -> 1 -> HAPPY BIRTHDAY DEAR SISTER -> AUTO VIDEOS
+  var sequence = ["5", "4", "3", "2", "1", "HAPPY", "BIRTHDAY", "DEAR", "SISTER!"];
+  var idx = 0;
+  var display = document.getElementById("counterDisplay");
+
+  function nextCount() {
+    if (moved) return;
+    if (idx < sequence.length) {
+      display.textContent = sequence[idx];
+      idx++;
+      setTimeout(nextCount, 900);
+    } else {
+      setTimeout(goVideos, 900);
+    }
+  }
+  nextCount();
+
+  // MATRIX RAIN BACKGROUND
+  var mCanvas = document.getElementById("matrixCanvas");
+  var mCtx = mCanvas.getContext("2d");
+  var chars = "HAPPYBIRTHDAYSISTER★♥✨";
+  var fontSize = 16;
+  var drops = [];
+
+  function resizeMatrix() {
+    mCanvas.width = window.innerWidth || 800;
+    mCanvas.height = window.innerHeight || 600;
+    var cols = Math.max(1, Math.floor(mCanvas.width / fontSize));
+    drops = [];
+    for (var i = 0; i < cols; i++) {
+      drops.push(Math.floor(Math.random() * 25));
+    }
+  }
+  resizeMatrix();
+  window.addEventListener("resize", resizeMatrix);
+
+  setInterval(function () {
+    mCtx.fillStyle = "rgba(5, 1, 7, 0.12)";
+    mCtx.fillRect(0, 0, mCanvas.width, mCanvas.height);
+    mCtx.fillStyle = "#ff2a7a";
+    mCtx.font = fontSize + "px monospace";
+    for (var i = 0; i < drops.length; i++) {
+      var ch = chars.charAt(Math.floor(Math.random() * chars.length));
+      mCtx.fillText(ch, i * fontSize, drops[i] * fontSize);
+      if (drops[i] * fontSize > mCanvas.height && Math.random() > 0.97) {
+        drops[i] = 0;
+      }
+      drops[i]++;
+    }
+  }, 50);
+
+  // BUILD 9 PHOTOS & HEART COLLAGE
+  var totalPhotos = 9;
+  var captions = [
+    "Sabse Pyari Muskurahat 😊",
+    "Best Sister Ever 🌟",
+    "Bachpan Ki Masti Yaad Hai? 😄",
+    "Hamesha Khush Raho ✨",
+    "Meri Sabse Achhi Dost 🤝",
+    "Unforgettable Day 🎉",
+    "Duniya Ki Best Behen 💖",
+    "Har Pal Khaas Hai 🌸",
+    "Happy Birthday Once Again! 🎂"
+  ];
+
+  var cardsGrid = document.getElementById("photoCardsGrid");
+  for (var p = 1; p <= totalPhotos; p++) {
+    var div = document.createElement("div");
+    div.className = "polaroid";
+    div.innerHTML =
+      '<img src="media/pic' + p + '.jpeg" alt="Memory ' + p + '">' +
+      "<p>" + captions[p - 1] + "</p>";
+    cardsGrid.appendChild(div);
+  }
+
+  var heartMask = [
+    0,1,1,0,1,1,0,
+    1,1,1,1,1,1,1,
+    1,1,1,1,1,1,1,
+    0,1,1,1,1,1,0,
+    0,0,1,1,1,0,0,
+    0,0,0,1,0,0,0
+  ];
+  var heartGrid = document.getElementById("heartGrid");
+  var ptr = 1;
+  for (var h = 0; h < heartMask.length; h++) {
+    var cell = document.createElement("div");
+    if (heartMask[h] === 1) {
+      cell.className = "heart-cell";
+      cell.innerHTML = '<img src="media/pic' + ptr + '.jpeg" alt="Heart ' + ptr + '">';
+      ptr = (ptr % totalPhotos) + 1;
+    } else {
+      cell.className = "heart-cell empty";
+    }
+    heartGrid.appendChild(cell);
+  }
+
+  // FINALE PARTICLE HEART
+  var heartActive = false;
+  function startFinaleHeart() {
+    if (heartActive) return;
+    heartActive = true;
+    var canvas = document.getElementById("heartCanvas");
+    var ctx = canvas.getContext("2d");
+    canvas.width = canvas.offsetWidth || 800;
+    canvas.height = canvas.offsetHeight || 440;
+    var pts = [];
+    for (var i = 0; i < 240; i++) {
+      var t = (Math.PI * 2 * i) / 240;
+      var x = 16 * Math.pow(Math.sin(t), 3);
+      var y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      pts.push({ bx: x * 11, by: y * 11, r: Math.random() * 2.5 + 1.5, ph: Math.random() * 6.28 });
+    }
+    function drawHeart() {
+      ctx.fillStyle = "rgba(7, 2, 8, 0.2)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      var cx = canvas.width / 2;
+      var cy = canvas.height / 2;
+      var now = Date.now() * 0.003;
+      for (var j = 0; j < pts.length; j++) {
+        var pulse = 1 + 0.08 * Math.sin(now + pts[j].ph);
+        ctx.beginPath();
+        ctx.arc(cx + pts[j].bx * pulse, cy + pts[j].by * pulse, pts[j].r, 0, Math.PI * 2);
+        ctx.fillStyle = "#ff2a7a";
+        ctx.fill();
+      }
+      requestAnimationFrame(drawHeart);
+    }
+    drawHeart();
+  }
+</script>
+<script src="music.js"></script>
+</body>
+</html>
